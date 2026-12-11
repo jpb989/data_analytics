@@ -427,7 +427,7 @@ gantt
 * **Combined Model Attribution:** **$< 2.5\%$** of total decision weight.
 * **Batch Progression:**
   - **Batch $T_1$:** Pristine baseline sample.
-  - **Batch $T_2$ ($i = 1$):** $30\%$ of rows in `gender` and `PhoneService` corrupted with novel token `'NON_BINARY_OTHER'`.
+  - **Batch $T_2$ ($i = 1$):** $30\%$ of rows in `gender` and `PhoneService` corrupted with novel token `'Other'`.
   - **Batch $T_3$ ($i = 2$):** Corruption rate reaches $40\%$.
   - **Batch $T_4$ ($i = 3$):** Corruption rate reaches $50\%$.
   - **Batch $T_5$ ($i = 4$):** Corruption rate reaches $60\%$.

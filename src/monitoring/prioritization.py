@@ -90,19 +90,20 @@ class AlertPrioritizationEngine:
         feature_priorities.sort(key=lambda x: x["composite_risk"], reverse=True)
 
         # Triage Decision Logic:
-        # P1: High downstream impact (delta F1 >= 0.06) OR high risk on critical features with measurable drop
-        # P2: Quality defect dominating with moderate impact
+        # P2: Data Quality Defect (Ingestion/ETL corruption, missingness surge, outliers).
+        #     CRITICAL: Quality defects must NEVER trigger automated model retraining!
+        # P1: True distribution drift on key revenue features causing downstream degradation (delta F1 >= 0.06 or high risk)
         # P3: High statistical drift (PSI >= 0.25) BUT negligible downstream impact (delta F1 < 0.02) -> SUPPRESSED
         # P4: Nominal state (PSI < 0.25 and delta F1 < 0.02)
         max_batch_psi = max([d.get("psi", 0.0) for d in feature_drift.values()]) if feature_drift else 0.0
 
-        if delta_f1 >= 0.06 or (max_risk >= 0.50 and delta_f1 >= 0.025):
-            system_priority = "P1_CRITICAL"
-            action = "EMERGENCY_ALERT: Critical degradation detected. Fallback to heuristic or trigger retraining."
-            suppressed = False
-        elif len(quality_defects) > 0 and delta_f1 >= 0.02:
+        if len(quality_defects) > 0:
             system_priority = "P2_QUALITY_ALERT"
-            action = "PIPELINE_INVESTIGATION: Data quality defect detected. Inspect upstream ETL or schema."
+            action = "PIPELINE_INVESTIGATION: Data quality defect detected (missingness/outliers). Inspect upstream ETL or schema. DO NOT RETRAIN!"
+            suppressed = False
+        elif delta_f1 >= 0.06 or (max_risk >= 0.50 and delta_f1 >= 0.025):
+            system_priority = "P1_CRITICAL"
+            action = "EMERGENCY_ALERT: Critical feature drift degradation detected. Trigger retraining or model rollback."
             suppressed = False
         elif max_batch_psi >= 0.25 and delta_f1 < 0.02:
             system_priority = "P3_BENIGN_DRIFT"

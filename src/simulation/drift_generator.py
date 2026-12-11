@@ -74,7 +74,7 @@ class ProductionDriftSimulator:
             if i >= 1:
                 # Inject novel categories and high shift into low-importance features
                 b_df = self.perturber.inject_unseen_categories(
-                    b_df, ["gender", "PhoneService"], corruption_rate=0.20 + 0.10 * i, synthetic_label="NON_BINARY_OTHER"
+                    b_df, ["gender", "PhoneService"], corruption_rate=0.20 + 0.10 * i, synthetic_label="Other"
                 )
             scenario.append((f"Batch_T{i+1}_BenignDrift", b_df))
         return scenario
